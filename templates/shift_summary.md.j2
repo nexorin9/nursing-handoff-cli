@@ -1,0 +1,75 @@
+# 护理交接班记录
+
+{% if shift_record.general_notes %}
+> 📋 **总体备注**：{{ shift_record.general_notes }}
+{% endif %}
+
+## 交班信息
+
+| 项目 | 内容 |
+|------|------|
+| 日期 | {{ shift_record.date | default('--') }} |
+| 班次 | {% if shift_record.shift_type == 'morning' %}上午班（08:00-16:00）
+{% elif shift_record.shift_type == 'afternoon' %}下午班（16:00-00:00）
+{% elif shift_record.shift_type == 'night' %}夜班（00:00-08:00）
+{% else %}{{ shift_record.shift_type | default('--') }}
+{% endif %} |
+| 科室 | {{ shift_record.department | default('--') }} |
+| 值班护士 | {% if shift_record.nurses %}{{ shift_record.nurses | join('、') }}{% else %}--{% endif %} |
+| 时间段 | {% if shift_record.shift_start %}{{ shift_record.shift_start }}{% else %}--{% endif %} 至 {% if shift_record.shift_end %}{{ shift_record.shift_end }}{% else %}--{% endif %} |
+| 患者总数 | {{ shift_record.patients | length }} 人 |
+
+---
+
+## 患者交接明细
+
+{% if shift_record.patients %}
+{% for patient in shift_record.patients %}
+### {{ loop.index }}. {{ patient.name | default('--') }}（ {{ patient.bed | default('--') }}床）
+
+{% if patient.nursing_level %}
+- **护理级别**：{{ patient.nursing_level }}
+{% endif %}
+{% if patient.diagnosis %}
+- **诊断**：{{ patient.diagnosis }}
+{% endif %}
+
+{% if patient.vital_signs_summary %}
+#### 生命体征摘要
+{{ patient.vital_signs_summary }}
+{% endif %}
+
+{% if patient.special_orders %}
+#### ⚠️ 特殊医嘱
+{% for order in patient.special_orders %}
+- {{ order }}
+{% endfor %}
+{% endif %}
+
+{% if patient.pending_tasks %}
+#### 📋 待办事项
+{% for task in patient.pending_tasks %}
+- [ ] {{ task }}
+{% endfor %}
+{% endif %}
+
+{% if patient.notes %}
+#### 📝 备注
+{{ patient.notes }}
+{% endif %}
+
+---
+{% endfor %}
+{% else %}
+（无患者记录）
+{% endif %}
+
+---
+
+## 签名栏
+
+| 交班护士 | 接班护士 | 时间 |
+|----------|----------|------|
+| ____________________ | ____________________ | ____________________ |
+
+> 📅 生成时间：{{ "%Y-%m-%d %H:%M:%S" }}

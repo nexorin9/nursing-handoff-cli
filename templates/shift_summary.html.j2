@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>护理交接班记录 - {{ shift_record.date | default('--') }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #34495e;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+            margin: 20px 0 10px 0;
+        }
+        h3 {
+            color: #2980b9;
+            margin: 15px 0 8px 0;
+        }
+        h4 {
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin: 10px 0 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .patient-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            background: #fafafa;
+        }
+        .patient-header {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ccc;
+        }
+        .warning {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .task-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .task-list li {
+            padding: 4px 0;
+        }
+        .task-list li::before {
+            content: "☐ ";
+            font-size: 1.2em;
+        }
+        .signature-box {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ccc;
+        }
+        .signature-table {
+            margin-top: 10px;
+        }
+        .signature-table td {
+            text-align: center;
+            width: 33.33%;
+        }
+        .footer {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 0.85em;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .info-item {
+            padding: 8px 12px;
+            background: #f0f7ff;
+            border-radius: 4px;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 护理交接班记录</h1>
+
+        {% if shift_record.general_notes %}
+        <div style="background: #fff3cd; padding: 12px; border-radius: 4px; margin-bottom: 20px; border-left: 4px solid #ffc107;">
+            <strong>📝 总体备注：</strong>{{ shift_record.general_notes }}
+        </div>
+        {% endif %}
+
+        <h2>交班信息</h2>
+        <table>
+            <tr>
+                <th>项目</th>
+                <th>内容</th>
+            </tr>
+            <tr>
+                <td><strong>日期</strong></td>
+                <td>{{ shift_record.date | default('--') }}</td>
+            </tr>
+            <tr>
+                <td><strong>班次</strong></td>
+                <td>
+                    {% if shift_record.shift_type == 'morning' %}上午班（08:00-16:00）
+                    {% elif shift_record.shift_type == 'afternoon' %}下午班（16:00-00:00）
+                    {% elif shift_record.shift_type == 'night' %}夜班（00:00-08:00）
+                    {% else %}{{ shift_record.shift_type | default('--') }}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong>科室</strong></td>
+                <td>{{ shift_record.department | default('--') }}</td>
+            </tr>
+            <tr>
+                <td><strong>值班护士</strong></td>
+                <td>{% if shift_record.nurses %}{{ shift_record.nurses | join('、') }}{% else %}--{% endif %}</td>
+            </tr>
+            <tr>
+                <td><strong>时间段</strong></td>
+                <td>{% if shift_record.shift_start %}{{ shift_record.shift_start }}{% else %}--{% endif %} 至 {% if shift_record.shift_end %}{{ shift_record.shift_end }}{% else %}--{% endif %}</td>
+            </tr>
+            <tr>
+                <td><strong>患者总数</strong></td>
+                <td>{{ shift_record.patients | length }} 人</td>
+            </tr>
+        </table>
+
+        <h2>患者交接明细</h2>
+
+        {% if shift_record.patients %}
+        {% for patient in shift_record.patients %}
+        <div class="patient-card">
+            <div class="patient-header">
+                {{ loop.index }}. {{ patient.name | default('--') }}（ {{ patient.bed | default('--') }}床）
+                {% if patient.nursing_level %}
+                <span style="float: right; color: #e74c3c;">[{{ patient.nursing_level }}]</span>
+                {% endif %}
+            </div>
+
+            {% if patient.diagnosis %}
+            <p><strong>诊断：</strong>{{ patient.diagnosis }}</p>
+            {% endif %}
+
+            {% if patient.vital_signs_summary %}
+            <h4>生命体征摘要</h4>
+            <p>{{ patient.vital_signs_summary }}</p>
+            {% endif %}
+
+            {% if patient.special_orders %}
+            <h4 class="warning">⚠️ 特殊医嘱</h4>
+            <ul class="task-list">
+            {% for order in patient.special_orders %}
+                <li>{{ order }}</li>
+            {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if patient.pending_tasks %}
+            <h4>📋 待办事项</h4>
+            <ul class="task-list">
+            {% for task in patient.pending_tasks %}
+                <li>{{ task }}</li>
+            {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if patient.notes %}
+            <h4>📝 备注</h4>
+            <p>{{ patient.notes }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="text-align: center; color: #95a5a6; padding: 20px;">（无患者记录）</p>
+        {% endif %}
+
+        <div class="signature-box">
+            <h2>签名栏</h2>
+            <table class="signature-table">
+                <tr>
+                    <td><strong>交班护士</strong></td>
+                    <td><strong>接班护士</strong></td>
+                    <td><strong>时间</strong></td>
+                </tr>
+                <tr>
+                    <td>____________________</td>
+                    <td>____________________</td>
+                    <td>____________________</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>生成时间：{{ "%Y-%m-%d %H:%M:%S" }}</p>
+            <p>护理交接班摘要CLI工具</p>
+        </div>
+    </div>
+</body>
+</html>

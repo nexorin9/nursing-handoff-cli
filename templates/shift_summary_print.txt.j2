@@ -1,0 +1,81 @@
+================================================================================
+                        护 理 交 接 班 记 录（打印版）
+================================================================================
+【交班信息】
+  日  期：{{ shift_record.date | default('--') }}
+  班  次：{% if shift_record.shift_type == 'morning' %}上午班（08:00-16:00）
+         {% elif shift_record.shift_type == 'afternoon' %}下午班（16:00-00:00）
+         {% elif shift_record.shift_type == 'night' %}夜班（00:00-08:00）
+         {% else %}{{ shift_record.shift_type | default('--') }}
+         {% endif %}
+  科  室：{{ shift_record.department | default('--') }}
+  值班护士：{% if shift_record.nurses %}{{ shift_record.nurses | join('、') }}{% else %}--{% endif %}
+  时  间：{% if shift_record.shift_start %}{{ shift_record.shift_start }}{% else %}--{% endif %} 至 {% if shift_record.shift_end %}{{ shift_record.shift_end }}{% else %}--{% endif %}
+  患者总数：{{ shift_record.patients | length }} 人
+--------------------------------------------------------------------------------
+{% if shift_record.general_notes %}
+【总体备注】
+{{ shift_record.general_notes }}
+--------------------------------------------------------------------------------
+{% endif %}
+                            患 者 交 接 明 细
+--------------------------------------------------------------------------------
+
+{% if shift_record.patients %}
+{% for patient in shift_record.patients %}
+--------------------------------------------------------------------------------
+患者 #{{ loop.index }}：{{ patient.bed | default('--') }}床 | {{ patient.name | default('--') }}
+--------------------------------------------------------------------------------
+  护理级别：{{ patient.nursing_level | default('--') }}
+  诊    断：{{ patient.diagnosis | default('--') }}
+
+{% if patient.vital_signs_summary %}
+  生命体征摘要：
+  {{ patient.vital_signs_summary | indent(4, first=False) }}
+{% else %}
+  生命体征摘要：--
+{% endif %}
+
+{% if patient.special_orders %}
+  特殊医嘱：
+{% for order in patient.special_orders %}
+    - {{ order }}
+{% endfor %}
+{% else %}
+  特殊医嘱：--
+{% endif %}
+
+{% if patient.pending_tasks %}
+  待办事项：
+{% for task in patient.pending_tasks %}
+    - {{ task }}
+{% endfor %}
+{% else %}
+  待办事项：--
+{% endif %}
+
+{% if patient.notes %}
+  备    注：{{ patient.notes }}
+{% endif %}
+
+{% if not loop.last %}
+================================================================================
+                              （下页继续）
+================================================================================
+{% endif %}
+{% endfor %}
+{% else %}
+  （无患者记录）
+{% endif %}
+
+================================================================================
+                              签  名  栏
+================================================================================
+
+  交班护士：________________________    接班护士：________________________
+
+  时    间：________________________
+
+================================================================================
+                            - 完 -
+================================================================================

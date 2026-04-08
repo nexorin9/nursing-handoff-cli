@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "generated_at": "{{ generate_time }}",
+  "shift_info": {
+    "date": "{{ shift_record.date | default('') }}",
+    "shift_type": "{{ shift_record.shift_type | default('') }}",
+    "shift_name": "{% if shift_record.shift_type == 'morning' %}上午班{% elif shift_record.shift_type == 'afternoon' %}下午班{% elif shift_record.shift_type == 'night' %}夜班{% else %}{{ shift_record.shift_type | default('') }}{% endif %}",
+    "department": "{{ shift_record.department | default('') }}",
+    "nurses": [
+      {%- for nurse in shift_record.nurses %}"{{ nurse }}"{% if not loop.last %}, {% endif %}{% endfor %}
+    ],
+    "shift_start": "{{ shift_record.shift_start | default('') }}",
+    "shift_end": "{{ shift_record.shift_end | default('') }}",
+    "patient_count": {{ shift_record.patients | length }},
+    "general_notes": "{{ shift_record.general_notes | default('') | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\r', '\\r') | replace('\t', '\\t') }}"
+  },
+  "patients": [
+  {%- for patient in shift_record.patients %}
+    {
+      "index": {{ loop.index }},
+      "patient_id": "{{ patient.patient_id | default('') }}",
+      "name": "{{ patient.name | default('') }}",
+      "bed": "{{ patient.bed | default('') }}",
+      "diagnosis": "{{ patient.diagnosis | default('') }}",
+      "nursing_level": "{{ patient.nursing_level | default('') }}",
+      "vital_signs_summary": "{{ patient.vital_signs_summary | default('') | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\r', '\\r') | replace('\t', '\\t') }}",
+      "special_orders": [
+        {%- for order in patient.special_orders %}"{{ order | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\r', '\\r') | replace('\t', '\\t') }}"{% if not loop.last %}, {% endif %}{% endfor %}
+      ],
+      "pending_tasks": [
+        {%- for task in patient.pending_tasks %}"{{ task | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\r', '\\r') | replace('\t', '\\t') }}"{% if not loop.last %}, {% endif %}{% endfor %}
+      ],
+      "notes": "{{ patient.notes | default('') | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\r', '\\r') | replace('\t', '\\t') }}"
+    }{% if not loop.last %}, {% endif %}
+  {%- endfor %}
+  ]
+}
